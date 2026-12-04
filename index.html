@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision — Concentration massique (Seconde)</title>
+<style>
+:root{
+  --bleu:#2563eb; --bleu-c:#dbeafe; --violet:#7c3aed; --violet-c:#ede9fe;
+  --vert:#059669; --vert-c:#d1fae5; --orange:#ea580c; --orange-c:#ffedd5;
+  --rose:#db2777; --rose-c:#fce7f3; --jaune:#ca8a04; --jaune-c:#fef9c3;
+  --encre:#1e293b; --gris:#64748b; --fond:#f8fafc; --carte:#ffffff; --bord:#e2e8f0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--encre);background:var(--fond);line-height:1.55;font-size:17px}
+header{background:linear-gradient(120deg,#2563eb,#7c3aed 55%,#db2777);color:#fff;padding:28px 20px 70px;text-align:center}
+header .sur{letter-spacing:.15em;font-size:.8rem;opacity:.85;text-transform:uppercase}
+header h1{margin:.2em 0 .1em;font-size:clamp(1.7rem,4vw,2.6rem)}
+header p{margin:0;opacity:.9}
+nav{max-width:1100px;margin:-48px auto 0;padding:0 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;position:relative;z-index:2}
+nav button{border:0;background:#fff;color:var(--encre);padding:10px 14px;border-radius:12px;font-size:.95rem;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:.15s}
+nav button:hover{transform:translateY(-2px)}
+nav button.actif{background:var(--encre);color:#fff}
+main{max-width:1000px;margin:24px auto 60px;padding:0 14px}
+section{display:none;animation:apparait .3s}
+section.actif{display:block}
+@keyframes apparait{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:1.6rem;margin:.4em 0 .6em}
+h3{margin:.2em 0 .5em}
+.carte{background:var(--carte);border-radius:16px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1px solid var(--bord)}
+.c-bleu{border-left:6px solid var(--bleu)} .c-violet{border-left:6px solid var(--violet)} .c-vert{border-left:6px solid var(--vert)}
+.c-orange{border-left:6px solid var(--orange)} .c-rose{border-left:6px solid var(--rose)} .c-jaune{border-left:6px solid var(--jaune)}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.formule{font-size:1.6rem;font-weight:700;text-align:center;padding:14px;border-radius:12px;background:var(--bleu-c);color:#1e3a8a;margin:10px 0}
+.formule.violet{background:var(--violet-c);color:#4c1d95}
+.formule.vert{background:var(--vert-c);color:#064e3b}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+.b-bleu{background:var(--bleu-c);color:#1e40af}.b-vert{background:var(--vert-c);color:#065f46}.b-orange{background:var(--orange-c);color:#9a3412}.b-rose{background:var(--rose-c);color:#9d174d}.b-violet{background:var(--violet-c);color:#5b21b6}
+.attention{background:#fef2f2;border:2px dashed #ef4444;border-radius:12px;padding:12px 16px;color:#991b1b;font-weight:600}
+.astuce{background:var(--jaune-c);border-radius:12px;padding:12px 16px}
+.astuce::before{content:"💡 Astuce : ";font-weight:700}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.95rem}
+th,td{border:1px solid var(--bord);padding:8px;text-align:center}
+th{background:#f1f5f9}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:.95rem;background:var(--bleu);color:#fff;transition:.15s}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:#e2e8f0;color:var(--encre)}
+.btn.vert{background:var(--vert)} .btn.violet{background:var(--violet)} .btn.orange{background:var(--orange)}
+.reveal{display:none;margin-top:8px;background:var(--vert-c);border-radius:10px;padding:10px 14px}
+.reveal.ouvert{display:block;animation:apparait .25s}
+/* triangle */
+.triangle-zone{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center}
+.tri-btns{display:flex;flex-direction:column;gap:8px}
+#triRes{min-height:60px}
+/* flashcards */
+.flash{perspective:900px;height:170px;cursor:pointer}
+.flash-in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.retourne .flash-in{transform:rotateY(180deg)}
+.flash-f,.flash-d{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;font-weight:600}
+.flash-f{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;font-size:1.1rem}
+.flash-d{background:#fff;border:2px solid #a855f7;transform:rotateY(180deg);font-weight:500;font-size:.97rem}
+/* ordre */
+.ordre-liste{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.etape{background:#fff;border:2px solid var(--bord);border-radius:10px;padding:10px 12px;cursor:pointer;transition:.15s}
+.etape:hover{border-color:var(--violet)}
+.etape.bon{background:var(--vert-c);border-color:var(--vert);cursor:default}
+.etape.faux{animation:secoue .35s;border-color:#ef4444;background:#fef2f2}
+@keyframes secoue{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ordre-res .etape{cursor:default}
+.num{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--vert);color:#fff;text-align:center;font-weight:700;margin-right:8px;line-height:26px}
+/* steps protocole */
+.etapes{counter-reset:e;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.etp{background:#fff;border-radius:14px;padding:14px;border:1px solid var(--bord);position:relative;padding-top:34px}
+.etp::before{counter-increment:e;content:counter(e);position:absolute;top:-12px;left:14px;width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.etapes.dil .etp::before{background:var(--violet)}
+.etp b{display:block;margin-bottom:4px}
+/* verrerie */
+.verre{text-align:center}
+.verre svg{height:150px;width:auto}
+.verre h3{margin:.3em 0 .2em}
+/* entrainement */
+.exo{font-size:1.08rem}
+.saisie{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.saisie input{font-size:1.05rem;padding:8px 10px;border-radius:10px;border:2px solid var(--bord);width:160px}
+.fb{margin-top:10px;padding:10px 14px;border-radius:10px;display:none}
+.fb.ok{display:block;background:var(--vert-c);color:#065f46}
+.fb.ko{display:block;background:#fef2f2;color:#991b1b}
+.choix-type{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.choix-type button{border:2px solid var(--bord);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600}
+.choix-type button.actif{border-color:var(--bleu);background:var(--bleu-c)}
+.score{font-weight:700;color:var(--violet)}
+/* QCM */
+.q-opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--bord);border-radius:10px;padding:10px 14px;margin:7px 0;cursor:pointer;font-size:1rem;transition:.12s}
+.q-opt:hover:not(:disabled){border-color:var(--bleu);background:#f8fbff}
+.q-opt.juste{border-color:var(--vert);background:var(--vert-c)}
+.q-opt.fausse{border-color:#ef4444;background:#fef2f2}
+.q-opt:disabled{cursor:default}
+.barre{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:6px 0 14px}
+.barre div{height:100%;background:linear-gradient(90deg,#22c55e,#3b82f6,#a855f7);transition:width .3s}
+.exo-q{margin:12px 0;padding:10px 0;border-top:1px dashed var(--bord)}
+.exo-q:first-of-type{border-top:0}
+.exo-q .n{display:inline-block;background:var(--violet);color:#fff;border-radius:8px;padding:0 8px;font-weight:700;margin-right:6px}
+.tp-cell{cursor:pointer;background:#fefce8;color:#a16207;font-weight:600}
+.tp-cell.vu{background:#fff;color:var(--encre);cursor:default}
+footer{text-align:center;color:var(--gris);font-size:.85rem;padding:20px}
+@media (max-width:600px){body{font-size:16px}.formule{font-size:1.3rem}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sur">Physique-Chimie · Seconde</div>
+  <h1>🧪 Concentration massique</h1>
+  <p>Préparer une solution par dissolution et par dilution — fiche de révision interactive</p>
+</header>
+
+<nav id="nav">
+  <button data-s="essentiel" class="actif">📌 L'essentiel</button>
+  <button data-s="conversions">🔄 mL ↔ L</button>
+  <button data-s="dissolution">🧂 Dissolution</button>
+  <button data-s="dilution">💧 Dilution</button>
+  <button data-s="verrerie">⚗️ Verrerie</button>
+  <button data-s="exercices">📘 Exercices corrigés</button>
+  <button data-s="entrainement">🧮 Calculs à volonté</button>
+  <button data-s="qcm">🎯 QCM d'entraînement</button>
+</nav>
+
+<main>
+
+<!-- ===================== ESSENTIEL ===================== -->
+<section id="essentiel" class="actif">
+  <h2>📌 L'essentiel à connaître</h2>
+
+  <div class="carte c-bleu">
+    <h3>Définition</h3>
+    <p>La <b>concentration en masse</b> (ou <b>concentration massique</b>) d'un soluté dans une solution est la <b>masse de soluté dissoute par unité de volume de la solution</b>.</p>
+    <p>Elle s'exprime généralement en <b>gramme par litre</b> : <span class="badge b-bleu">g·L⁻¹</span> ou <span class="badge b-bleu">g/L</span>.</p>
+    <div class="formule">C<sub>m</sub> = <span class="frac"><span>m</span><span>V</span></span></div>
+    <div class="grille">
+      <div><span class="badge b-bleu">C<sub>m</sub></span> concentration massique en <b>g·L⁻¹</b></div>
+      <div><span class="badge b-vert">m</span> masse du soluté dissous en <b>g</b></div>
+      <div><span class="badge b-orange">V</span> volume <b>total</b> de la solution en <b>L</b></div>
+    </div>
+  </div>
+
+  <div class="carte c-violet">
+    <h3>🔺 Le triangle magique : retrouver chaque grandeur</h3>
+    <p>Clique sur la grandeur que tu cherches :</p>
+    <div class="triangle-zone">
+      <svg viewBox="0 0 220 190" width="220" aria-label="Triangle m, Cm, V">
+        <polygon points="110,10 210,180 10,180" fill="#ede9fe" stroke="#7c3aed" stroke-width="4"/>
+        <line x1="50" y1="110" x2="170" y2="110" stroke="#7c3aed" stroke-width="3"/>
+        <line x1="110" y1="110" x2="110" y2="180" stroke="#7c3aed" stroke-width="3"/>
+        <text x="110" y="85" text-anchor="middle" font-size="34" font-weight="700" fill="#059669">m</text>
+        <text x="68" y="160" text-anchor="middle" font-size="26" font-weight="700" fill="#2563eb">Cm</text>
+        <text x="150" y="160" text-anchor="middle" font-size="30" font-weight="700" fill="#ea580c">V</text>
+      </svg>
+      <div class="tri-btns">
+        <button class="btn" onclick="tri('Cm')">Je cherche C<sub>m</sub></button>
+        <button class="btn vert" onclick="tri('m')">Je cherche m</button>
+        <button class="btn orange" onclick="tri('V')">Je cherche V</button>
+      </div>
+    </div>
+    <div id="triRes"></div>
+  </div>
+
+  <div class="carte c-orange">
+    <h3>⚠️ Les conversions, piège n°1 !</h3>
+    <table>
+      <tr><th>Volume</th><th>Masse</th></tr>
+      <tr><td>1 L = 1 000 mL</td><td>1 g = 1 000 mg</td></tr>
+      <tr><td>250 mL = 0,250 L = 250×10⁻³ L</td><td>750 mg = 0,750 g</td></tr>
+      <tr><td>mL → L : on <b>divise</b> par 1 000</td><td>mg → g : on <b>divise</b> par 1 000</td></tr>
+    </table>
+    <div class="astuce">Toujours convertir le volume en <b>litres</b> et la masse en <b>grammes</b> AVANT de calculer. Pour t'entraîner, va dans l'onglet <b>🔄 mL ↔ L</b>.</div>
+  </div>
+
+  <div class="carte c-rose">
+    <h3>C<sub>m</sub> ou ρ (masse volumique) : ne pas confondre !</h3>
+    <div class="grille">
+      <div><div class="formule">C<sub>m</sub> = <span class="frac"><span>m<sub>soluté</sub></span><span>V<sub>solution</sub></span></span></div>
+        La masse est celle du <b>soluté seulement</b> (ex. : le sel).</div>
+      <div><div class="formule violet">ρ = <span class="frac"><span>m<sub>solution</sub></span><span>V<sub>solution</sub></span></span></div>
+        La masse est celle de <b>toute la solution</b> (eau + sel).</div>
+    </div>
+    <p>Même forme de formule, mais pour ρ masse et volume concernent <b>le même corps</b>, alors que pour C<sub>m</sub> la masse est celle du soluté et le volume celui de la solution.</p>
+  </div>
+
+  <h3>🃏 Flashcards : clique pour retourner</h3>
+  <div class="grille" id="flashs"></div>
+</section>
+
+<!-- ===================== DISSOLUTION ===================== -->
+<section id="dissolution">
+  <h2>🧂 I. Préparer une solution par dissolution</h2>
+  <div class="carte c-orange">
+    <p>La <b>dissolution</b> permet de préparer une solution à partir d'un <b>soluté solide</b> et d'un <b>solvant</b> (souvent l'eau distillée).</p>
+    <div class="formule vert">solvant + soluté → solution</div>
+    <p>Verrerie : <b>fiole jaugée</b> (volume final précis) et <b>bécher</b> (dissolution initiale, transvaser). Aussi : balance, coupelle (ou verre de montre), entonnoir à solide, pissette.</p>
+  </div>
+
+  <div class="carte c-bleu">
+    <h3>a. Calcul de la masse m à peser</h3>
+    <div class="formule">C<sub>m</sub> = <span class="frac"><span>m</span><span>V</span></span> &nbsp;⇔&nbsp; m = C<sub>m</sub> × V</div>
+    <p style="text-align:center"><span class="badge b-bleu">C<sub>m</sub> en g/L</span> <span class="badge b-orange">V en L</span> <span class="badge b-vert">m en g</span></p>
+  </div>
+
+  <h3>b. Le protocole en 5 étapes</h3>
+  <div class="etapes">
+    <div class="etp"><b>Peser</b>On pèse précisément la masse m de soluté avec une balance et une coupelle (ou verre de montre).</div>
+    <div class="etp"><b>Introduire</b>On introduit le solide dans la fiole jaugée de volume V à l'aide d'un entonnoir ; on rince coupelle et entonnoir au jet de pissette.</div>
+    <div class="etp"><b>Dissoudre</b>On ajoute un peu d'eau distillée (<b>moins des 3/4</b> du volume) et on agite pour dissoudre le solide.</div>
+    <div class="etp"><b>Ajuster</b>On complète avec de l'eau distillée jusqu'au <b>trait de jauge</b>, l'œil au niveau du <b>ménisque</b>.</div>
+    <div class="etp"><b>Homogénéiser</b>On bouche et on agite pour rendre la solution homogène.</div>
+  </div>
+
+  <div class="carte c-violet" style="margin-top:22px">
+    <h3>🎮 Jeu : remets les étapes dans l'ordre</h3>
+    <p>Clique sur les étapes <b>dans le bon ordre</b>.</p>
+    <div id="jeuDiss"></div>
+  </div>
+
+  <div class="carte c-vert">
+    <h3>c. Exemple de calcul (solution de glucose)</h3>
+    <p><b>Objectif :</b> préparer V = 100,0 mL d'une solution de glucose à C<sub>m</sub> = 5,0 g·L⁻¹.</p>
+    <button class="btn vert" onclick="bascule(this)">Voir la résolution</button>
+    <div class="reveal">
+      <p>① Conversion : V = 100,0 mL = <b>0,1000 L</b></p>
+      <p>② m = C<sub>m</sub> × V = 5,0 × 0,1000 = <b>0,50 g</b></p>
+      <p>➡ Il faut dissoudre <b>0,50 g de glucose</b> dans une fiole jaugée de 100,0 mL. On obtient la <b>solution mère</b> (C<sub>m</sub> = 5,0 g·L⁻¹).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DILUTION ===================== -->
+<section id="dilution">
+  <h2>💧 II. Préparer une solution par dilution</h2>
+  <div class="carte c-violet">
+    <p>La <b>dilution</b> consiste à <b>diminuer la concentration</b> d'une solution en y <b>ajoutant du solvant</b> (souvent l'eau distillée).</p>
+    <div class="grille">
+      <div class="carte" style="background:var(--violet-c);margin:0">
+        <h3>🫙 Solution mère</h3>Solution de départ, <b>la plus concentrée</b>.<br>Concentration C<sub>m(mère)</sub>, volume prélevé V<sub>(mère)</sub>.
+      </div>
+      <div class="carte" style="background:var(--bleu-c);margin:0">
+        <h3>🧴 Solution fille</h3>Solution obtenue, <b>moins concentrée</b>.<br>Concentration C<sub>m(fille)</sub>, volume V<sub>(fille)</sub>.
+      </div>
+    </div>
+  </div>
+
+  <div class="carte c-bleu">
+    <h3>La masse de soluté se conserve !</h3>
+    <p>La masse de soluté prélevée dans la solution mère se retrouve entièrement dans la solution fille : m<sub>(mère)</sub> = m<sub>(fille)</sub>. Comme m = C<sub>m</sub> × V :</p>
+    <div class="formule">C<sub>m(mère)</sub> × V<sub>(mère)</sub> = C<sub>m(fille)</sub> × V<sub>(fille)</sub></div>
+    <p>D'où le volume de solution mère à prélever :</p>
+    <div class="formule violet">V<sub>(mère)</sub> = <span class="frac"><span>C<sub>m(fille)</sub> × V<sub>(fille)</sub></span><span>C<sub>m(mère)</sub></span></span></div>
+  </div>
+
+  <div class="carte c-rose">
+    <h3>Le facteur de dilution F</h3>
+    <p>C'est le nombre par lequel la concentration est <b>divisée</b> (F est toujours plus grand que 1) :</p>
+    <div class="formule vert">F = <span class="frac"><span>C<sub>m(mère)</sub></span><span>C<sub>m(fille)</sub></span></span> = <span class="frac"><span>V<sub>(fille)</sub></span><span>V<sub>(mère)</sub></span></span></div>
+    <p>Donc : V<sub>(mère)</sub> = V<sub>(fille)</sub> / F &nbsp; et &nbsp; C<sub>m(fille)</sub> = C<sub>m(mère)</sub> / F</p>
+  </div>
+
+  <h3>Le protocole en 4 étapes</h3>
+  <div class="etapes dil">
+    <div class="etp"><b>Transvaser</b>On verse un peu de solution mère dans un <b>bécher</b>.</div>
+    <div class="etp"><b>Prélever</b>On prélève V<sub>(mère)</sub> avec une <b>pipette jaugée</b> munie d'une <b>poire</b> et on le verse dans la fiole jaugée de volume V<sub>(fille)</sub>.</div>
+    <div class="etp"><b>Ajuster</b>On ajoute de l'eau distillée jusqu'au <b>trait de jauge</b> (œil au niveau du ménisque).</div>
+    <div class="etp"><b>Homogénéiser</b>On bouche et on agite.</div>
+  </div>
+  <p class="attention" style="margin-top:16px">⚠ On ne prélève jamais directement dans la fiole (ou le flacon) : on verse d'abord la solution dans un bécher.</p>
+
+  <div class="carte c-violet">
+    <h3>🎮 Jeu : remets le protocole de dilution dans l'ordre</h3>
+    <div id="jeuDil"></div>
+  </div>
+
+  <div class="carte c-vert">
+    <h3>Exemple : une gamme de solutions filles</h3>
+    <p>Solution mère : glucose, C<sub>m(mère)</sub> = 5,0 g·L⁻¹. On veut des solutions filles de V<sub>(fille)</sub> = 50,0 mL. <i>Clique sur les cases jaunes pour révéler.</i></p>
+    <table class="tp">
+      <tr><th>Fille</th><th>C<sub>m(fille)</sub> (g·L⁻¹)</th><th>F = C<sub>m(mère)</sub> / C<sub>m(fille)</sub></th><th>V<sub>(fille)</sub> (mL)</th><th>V<sub>(mère)</sub> = V<sub>(fille)</sub> / F</th></tr>
+      <tr><td>S1</td><td>2,5</td><td class="tp-cell" data-v="5,0 / 2,5 = 2">?</td><td>50,0</td><td class="tp-cell" data-v="25,0 mL">?</td></tr>
+      <tr><td>S2</td><td>1,0</td><td class="tp-cell" data-v="5,0 / 1,0 = 5">?</td><td>50,0</td><td class="tp-cell" data-v="10,0 mL">?</td></tr>
+      <tr><td>S3</td><td>0,50</td><td class="tp-cell" data-v="5,0 / 0,50 = 10">?</td><td>50,0</td><td class="tp-cell" data-v="5,0 mL">?</td></tr>
+    </table>
+    <p>Exemple pour S1 : on prélève 25,0 mL de solution mère avec une pipette jaugée de 25 mL et on l'introduit dans une fiole jaugée de 50,0 mL.</p>
+  </div>
+</section>
+
+<!-- ===================== VERRERIE ===================== -->
+<section id="verrerie">
+  <h2>⚗️ La verrerie à connaître</h2>
+  <div class="grille">
+    <div class="carte verre c-bleu">
+      <svg viewBox="0 0 100 160"><defs><clipPath id="clipFiole"><path d="M42 10h16v52C58 74 90 104 90 136Q90 150 78 150H22Q10 150 10 136C10 104 42 74 42 62z"/></clipPath></defs><rect x="0" y="34" width="100" height="120" fill="#60a5fa" opacity=".7" clip-path="url(#clipFiole)"/><path d="M42 10h16v52C58 74 90 104 90 136Q90 150 78 150H22Q10 150 10 136C10 104 42 74 42 62z" fill="none" stroke="#1e40af" stroke-width="3"/><line x1="40" y1="34" x2="60" y2="34" stroke="#dc2626" stroke-width="3"/><rect x="39" y="2" width="22" height="9" rx="2" fill="#64748b"/><line x1="4" y1="151.5" x2="96" y2="151.5" stroke="#94a3b8" stroke-width="2"/></svg>
+      <h3>Fiole jaugée</h3><p>Contient un <b>volume précis</b> de solution (trait de jauge). Utilisée pour la dissolution ET la dilution (volume final).</p>
+    </div>
+    <div class="carte verre c-violet">
+      <svg viewBox="0 0 60 160"><ellipse cx="30" cy="12" rx="12" ry="10" fill="#f472b6"/><rect x="27" y="20" width="6" height="40" fill="#ede9fe" stroke="#5b21b6" stroke-width="2"/><line x1="24" y1="36" x2="36" y2="36" stroke="#dc2626" stroke-width="3"/><rect x="20" y="60" width="20" height="45" rx="9" fill="#c4b5fd" stroke="#5b21b6" stroke-width="2"/><path d="M27 105h6l-2 50h-2z" fill="#ede9fe" stroke="#5b21b6" stroke-width="2"/></svg>
+      <h3>Pipette jaugée + poire</h3><p>Sert à <b>prélever</b> un volume précis de solution mère lors d'une dilution.</p>
+    </div>
+    <div class="carte verre c-orange">
+      <svg viewBox="0 0 110 160"><path d="M20 30h70v110a10 10 0 0 1-10 10H30a10 10 0 0 1-10-10z" fill="#ffedd5" stroke="#9a3412" stroke-width="3"/><path d="M20 30l-8-6" stroke="#9a3412" stroke-width="3"/><path d="M22 90h66v50a8 8 0 0 1-8 8H30a8 8 0 0 1-8-8z" fill="#fb923c" opacity=".6"/><line x1="26" y1="60" x2="40" y2="60" stroke="#9a3412" stroke-width="2"/><line x1="26" y1="90" x2="40" y2="90" stroke="#9a3412" stroke-width="2"/><line x1="26" y1="120" x2="40" y2="120" stroke="#9a3412" stroke-width="2"/></svg>
+      <h3>Bécher</h3><p><b>Pas précis</b> ! Sert à dissoudre, transvaser, et à recevoir la solution mère avant le prélèvement à la pipette.</p>
+    </div>
+    <div class="carte verre c-vert">
+      <svg viewBox="0 0 140 160"><rect x="10" y="90" width="120" height="55" rx="8" fill="#d1fae5" stroke="#065f46" stroke-width="3"/><rect x="35" y="105" width="70" height="22" rx="3" fill="#064e3b"/><text x="70" y="122" fill="#6ee7b7" font-size="16" text-anchor="middle" font-family="monospace">3,00 g</text><rect x="30" y="80" width="80" height="10" rx="3" fill="#94a3b8"/><path d="M48 80q22-18 44 0z" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="62" cy="74" r="4" fill="#3b82f6"/><circle cx="72" cy="72" r="4" fill="#3b82f6"/><circle cx="80" cy="75" r="4" fill="#3b82f6"/></svg>
+      <h3>Balance + coupelle</h3><p>Pour <b>peser</b> précisément la masse m de soluté (coupelle ou verre de montre).</p>
+    </div>
+    <div class="carte verre c-rose">
+      <svg viewBox="0 0 100 160"><path d="M10 20h80L58 80v70H42V80z" fill="#fce7f3" stroke="#9d174d" stroke-width="3"/></svg>
+      <h3>Entonnoir à solide</h3><p>Pour introduire le solide dans la fiole jaugée sans en perdre.</p>
+    </div>
+    <div class="carte verre c-jaune">
+      <svg viewBox="0 0 110 160"><path d="M30 60h50v80a10 10 0 0 1-10 10H40a10 10 0 0 1-10-10z" fill="#fef9c3" stroke="#854d0e" stroke-width="3"/><rect x="45" y="40" width="20" height="20" fill="#fde047" stroke="#854d0e" stroke-width="2"/><path d="M55 40q0-20 30-28l10-2" fill="none" stroke="#854d0e" stroke-width="4"/><path d="M98 10q4 14 0 24" stroke="#38bdf8" stroke-width="3" fill="none" stroke-dasharray="4 4"/></svg>
+      <h3>Pissette d'eau distillée</h3><p>Pour rincer coupelle et entonnoir, et ajuster au trait de jauge.</p>
+    </div>
+  </div>
+
+  <div class="carte c-bleu">
+    <h3>👁️ Le ménisque</h3>
+    <div class="grille" style="align-items:center">
+      <svg viewBox="0 0 220 140" style="max-width:260px">
+        <rect x="70" y="10" width="60" height="125" fill="#f8fafc" stroke="#1e40af" stroke-width="3"/>
+        <path d="M72 60 Q100 82 128 60 V133 H72z" fill="#93c5fd"/>
+        <line x1="62" y1="71" x2="138" y2="71" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="142" y="75" font-size="13" fill="#dc2626">trait de jauge</text>
+        <circle cx="30" cy="71" r="10" fill="#fff" stroke="#334155" stroke-width="2"/><circle cx="34" cy="71" r="4" fill="#334155"/>
+        <line x1="42" y1="71" x2="60" y2="71" stroke="#334155" stroke-dasharray="3 3"/>
+      </svg>
+      <p>On ajuste pour que le <b>bas du ménisque</b> soit sur le trait de jauge, avec l'<b>œil à la même hauteur</b> que le trait.</p>
+    </div>
+  </div>
+
+  <div class="carte c-violet">
+    <h3>🎯 Mini-défi : quel instrument ?</h3>
+    <div id="defiVerre"></div>
+  </div>
+</section>
+
+<!-- ===================== CONVERSIONS ===================== -->
+<section id="conversions">
+  <h2>🔄 Litres et millilitres : plus jamais d'erreur !</h2>
+
+  <div class="carte c-bleu">
+    <h3>La règle d'or</h3>
+    <div class="formule">1 L = 1 000 mL &nbsp;&nbsp;|&nbsp;&nbsp; 1 mL = 0,001 L = 10⁻³ L</div>
+    <div class="grille">
+      <div class="carte" style="background:var(--orange-c);margin:0"><h3>mL ➜ L</h3>On <b>divise par 1 000</b> : la virgule se déplace de <b>3 rangs vers la gauche</b>.<br>250 mL = 0,250 L = 250×10⁻³ L</div>
+      <div class="carte" style="background:var(--vert-c);margin:0"><h3>L ➜ mL</h3>On <b>multiplie par 1 000</b> : la virgule se déplace de <b>3 rangs vers la droite</b>.<br>0,5 L = 500 mL</div>
+    </div>
+    <div class="astuce">Vérifie avec le bon sens : un volume en <b>L</b> est toujours un nombre <b>plus petit</b> que le même volume en <b>mL</b>. Si tu trouves 250 000 L pour une fiole de 250 mL… c'est raté !</div>
+  </div>
+
+  <div class="carte c-orange">
+    <h3>🥤 Pour se représenter</h3>
+    <svg viewBox="0 0 620 170" style="width:100%;max-width:620px;display:block;margin:auto">
+      <rect x="20" y="20" width="70" height="130" rx="14" fill="#dbeafe" stroke="#1e40af" stroke-width="3"/>
+      <rect x="40" y="5" width="30" height="18" rx="3" fill="#1e40af"/>
+      <rect x="24" y="45" width="62" height="101" rx="10" fill="#60a5fa" opacity=".7"/>
+      <text x="55" y="105" text-anchor="middle" font-size="20" font-weight="700" fill="#1e3a8a">1 L</text>
+      <text x="125" y="95" text-anchor="middle" font-size="34" font-weight="700" fill="#64748b">=</text>
+      <g font-size="11" font-weight="700" fill="#9a3412" text-anchor="middle">
+        <path d="M160 70h60l-6 80h-48z" fill="#ffedd5" stroke="#9a3412" stroke-width="2.5"/><path d="M163 95h54l-4 52h-46z" fill="#fb923c" opacity=".6"/><text x="190" y="128">250 mL</text>
+        <path d="M240 70h60l-6 80h-48z" fill="#ffedd5" stroke="#9a3412" stroke-width="2.5"/><path d="M243 95h54l-4 52h-46z" fill="#fb923c" opacity=".6"/><text x="270" y="128">250 mL</text>
+        <path d="M320 70h60l-6 80h-48z" fill="#ffedd5" stroke="#9a3412" stroke-width="2.5"/><path d="M323 95h54l-4 52h-46z" fill="#fb923c" opacity=".6"/><text x="350" y="128">250 mL</text>
+        <path d="M400 70h60l-6 80h-48z" fill="#ffedd5" stroke="#9a3412" stroke-width="2.5"/><path d="M403 95h54l-4 52h-46z" fill="#fb923c" opacity=".6"/><text x="430" y="128">250 mL</text>
+      </g>
+      <text x="530" y="90" text-anchor="middle" font-size="15" fill="#334155">4 verres de</text>
+      <text x="530" y="110" text-anchor="middle" font-size="15" fill="#334155"><tspan font-weight="700">0,250 L</tspan> chacun</text>
+    </svg>
+    <p>Une cuillère à café ≈ 5 mL = 0,005 L &nbsp;·&nbsp; une canette = 330 mL = 0,330 L &nbsp;·&nbsp; une grande bouteille = 1,5 L = 1 500 mL</p>
+  </div>
+
+  <div class="carte c-violet">
+    <h3>🧮 Le tableau de conversion qui fait le travail</h3>
+    <p>Écris un volume, choisis son unité, et regarde où se placent les chiffres :</p>
+    <div class="saisie">
+      <input id="tabVal" inputmode="decimal" value="250">
+      <select id="tabUnite" style="font-size:1.05rem;padding:8px;border-radius:10px;border:2px solid var(--bord)"><option value="mL">mL</option><option value="L">L</option></select>
+    </div>
+    <div id="tabConv"></div>
+  </div>
+
+  <div class="carte c-vert">
+    <h3>🏋️ Entraînement : 10 conversions</h3>
+    <p class="score" id="convScore"></p>
+    <div class="barre"><div id="convBarre" style="width:0"></div></div>
+    <div class="exo" id="convQ"></div>
+    <div class="saisie">
+      <input id="convRep" inputmode="decimal" placeholder="ta réponse">
+      <span id="convU" style="font-weight:700"></span>
+      <button class="btn vert" onclick="convVerif()">Vérifier</button>
+    </div>
+    <div class="fb" id="convFb"></div>
+  </div>
+</section>
+
+
+<!-- ===================== EXERCICES ===================== -->
+<section id="exercices">
+  <h2>📘 Exercices corrigés (fiche faite en classe)</h2>
+  <p>Cherche chaque question <b>sur ton brouillon</b> avant de cliquer sur « Correction ».</p>
+  <div id="listeExos"></div>
+</section>
+
+<!-- ===================== ENTRAINEMENT ===================== -->
+<section id="entrainement">
+  <h2>🧮 Calculs à volonté</h2>
+  <p>Des exercices générés au hasard : il y en a autant que tu veux ! Écris ta réponse (la virgule est acceptée).</p>
+  <div class="carte c-bleu">
+    <div class="choix-type" id="typesExo">
+      <button data-t="tout" class="actif">🎲 Mélange</button>
+      <button data-t="cm">C<sub>m</sub> = m/V</button>
+      <button data-t="m">Masse à peser</button>
+      <button data-t="F">Facteur F</button>
+      <button data-t="vm">V(mère)</button>
+      <button data-t="cf">C<sub>m(fille)</sub></button>
+    </div>
+    <p class="score" id="scoreCalc">Score : 0 / 0</p>
+    <div class="exo" id="exoTexte"></div>
+    <div class="saisie">
+      <input id="exoRep" inputmode="decimal" placeholder="ta réponse">
+      <span id="exoUnite" style="font-weight:700"></span>
+      <button class="btn" onclick="verifierCalc()">Vérifier</button>
+      <button class="btn sec" onclick="nouveauCalc()">Nouvel exercice ➜</button>
+    </div>
+    <div class="fb" id="exoFb"></div>
+  </div>
+</section>
+
+<!-- ===================== QCM ===================== -->
+<section id="qcm">
+  <h2>🎯 QCM d'entraînement</h2>
+  <p>Une seule bonne réponse par question. Lis bien l'explication après chaque réponse !</p>
+  <div class="carte c-violet" id="qcmZone"></div>
+</section>
+
+</main>
+<footer>Physique-Chimie · Seconde · Concentration massique — fiche de révision</footer>
+
+<script>
+/* ---------- navigation ---------- */
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('actif'));
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('actif'));
+  b.classList.add('actif'); document.getElementById(b.dataset.s).classList.add('actif');
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+function bascule(btn){const r=btn.nextElementSibling;r.classList.toggle('ouvert');btn.textContent=r.classList.contains('ouvert')?'Masquer':(btn.dataset.l||'Correction');}
+function melange(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function revCell(c){if(!c.classList.contains('vu')){c.textContent=c.dataset.v;c.classList.add('vu');}}
+document.querySelectorAll('.tp-cell').forEach(c=>c.onclick=()=>revCell(c));
+
+/* ---------- triangle ---------- */
+const triTxt={
+ Cm:'<div class="formule">C<sub>m</sub> = <span class="frac"><span>m</span><span>V</span></span></div><p style="text-align:center">On cache C<sub>m</sub> : il reste m <b>au-dessus</b> de V → division.</p>',
+ m:'<div class="formule vert">m = C<sub>m</sub> × V</div><p style="text-align:center">On cache m : C<sub>m</sub> et V sont <b>côte à côte</b> → multiplication.</p>',
+ V:'<div class="formule violet">V = <span class="frac"><span>m</span><span>C<sub>m</sub></span></span></div><p style="text-align:center">On cache V : il reste m <b>au-dessus</b> de C<sub>m</sub> → division.</p>'};
+function tri(k){document.getElementById('triRes').innerHTML=triTxt[k];}
+
+/* ---------- flashcards ---------- */
+const FL=[
+ ['Soluté ?','Espèce chimique dissoute (ex. : le sucre dans l\'eau sucrée).'],
+ ['Solvant ?','Liquide qui dissout le soluté (souvent l\'eau distillée).'],
+ ['Solution ?','Mélange homogène : solvant + soluté(s).'],
+ ['Formule de C<sub>m</sub> ?','C<sub>m</sub> = m / V &nbsp; (g·L⁻¹, g, L)'],
+ ['Dissolution ?','Préparer une solution à partir d\'un soluté solide et d\'un solvant.'],
+ ['Dilution ?','Diminuer la concentration d\'une solution en ajoutant du solvant.'],
+ ['Qu\'est-ce qui se conserve lors d\'une dilution ?','La masse de soluté : C<sub>m(mère)</sub>×V<sub>(mère)</sub> = C<sub>m(fille)</sub>×V<sub>(fille)</sub>'],
+ ['Facteur de dilution F ?','F = C<sub>m(mère)</sub>/C<sub>m(fille)</sub> = V<sub>(fille)</sub>/V<sub>(mère)</sub>'],
+ ['Instrument pour prélever un volume précis ?','La pipette jaugée (munie d\'une poire).'],
+ ['Instrument pour un volume final précis ?','La fiole jaugée.'],
+ ['Où placer l\'œil ?','Au niveau du trait de jauge : le bas du ménisque sur le trait.'],
+ ['Masse volumique ρ ?','ρ = m<sub>solution</sub> / V<sub>solution</sub> (masse de TOUTE la solution).']
+];
+document.getElementById('flashs').innerHTML=FL.map(f=>`<div class="flash" onclick="this.classList.toggle('retourne')"><div class="flash-in"><div class="flash-f">${f[0]}</div><div class="flash-d">${f[1]}</div></div></div>`).join('');
+
+/* ---------- jeux d'ordre ---------- */
+function jeuOrdre(id,etapes){
+  const z=document.getElementById(id);
+  function init(){
+    let suivant=0;
+    z.innerHTML='<div class="ordre-liste ordre-res"></div><div class="ordre-liste ordre-src"></div><div class="fb"></div>';
+    const res=z.querySelector('.ordre-res'),src=z.querySelector('.ordre-src'),fb=z.querySelector('.fb');
+    melange(etapes.map((t,i)=>({t,i}))).forEach(e=>{
+      const d=document.createElement('div');d.className='etape';d.innerHTML=e.t;
+      d.onclick=()=>{
+        if(e.i===suivant){d.classList.remove('faux');d.classList.add('bon');d.innerHTML=`<span class="num">${suivant+1}</span>`+e.t;d.onclick=null;res.appendChild(d);suivant++;
+          if(suivant===etapes.length){fb.className='fb ok';fb.innerHTML='🎉 Bravo, protocole parfait ! <button class="btn sec" style="margin-left:10px">Rejouer</button>';fb.querySelector('button').onclick=init;}}
+        else{d.classList.remove('faux');void d.offsetWidth;d.classList.add('faux');}
+      };src.appendChild(d);
+    });
+  }
+  init();
+}
+jeuOrdre('jeuDiss',['Peser la masse m dans une coupelle sur la balance.','Introduire le solide dans la fiole jaugée avec un entonnoir, rincer coupelle et entonnoir à la pissette.','Ajouter de l\'eau distillée (moins des 3/4 de la fiole) et agiter pour dissoudre.','Compléter avec de l\'eau distillée jusqu\'au trait de jauge.','Boucher et agiter pour homogénéiser.']);
+jeuOrdre('jeuDil',['Verser un peu de solution mère dans un bécher.','Prélever V(mère) avec la pipette jaugée munie d\'une poire.','Verser le prélèvement dans la fiole jaugée de volume V(fille).','Compléter avec de l\'eau distillée jusqu\'au trait de jauge.','Boucher et agiter pour homogénéiser.']);
+
+/* ---------- défi verrerie ---------- */
+const DV=[
+ ['Je veux prélever exactement 10,0 mL de solution mère.','Pipette jaugée',['Pipette jaugée','Bécher','Fiole jaugée','Entonnoir']],
+ ['Je veux obtenir exactement 250,0 mL de solution.','Fiole jaugée',['Bécher','Fiole jaugée','Pipette jaugée','Coupelle']],
+ ['Je veux peser 3,0 g de sulfate de cuivre.','Balance + coupelle',['Pipette jaugée','Fiole jaugée','Balance + coupelle','Bécher']],
+ ['Je dois verser la solution mère avant de la prélever.','Bécher',['Fiole jaugée','Bécher','Balance + coupelle','Pipette jaugée']],
+ ['Je dois faire entrer le solide dans le col étroit de la fiole.','Entonnoir',['Entonnoir','Pipette jaugée','Bécher','Pissette']]
+];
+let dvI=0;
+function defiVerre(){
+  const z=document.getElementById('defiVerre'),q=DV[dvI%DV.length];
+  z.innerHTML=`<p><b>${q[0]}</b></p>`+melange(q[2]).map(o=>`<button class="q-opt" data-o="${o}">${o}</button>`).join('')+'<div class="fb"></div>';
+  z.querySelectorAll('.q-opt').forEach(b=>b.onclick=()=>{
+    const fb=z.querySelector('.fb');
+    z.querySelectorAll('.q-opt').forEach(x=>{x.disabled=true;if(x.dataset.o===q[1])x.classList.add('juste');});
+    if(b.dataset.o===q[1]){fb.className='fb ok';fb.innerHTML='✅ Exact !';}else{b.classList.add('fausse');fb.className='fb ko';fb.innerHTML='❌ Non : il fallait « '+q[1]+' ».';}
+    fb.innerHTML+=' <button class="btn sec" style="margin-left:8px">Suivant ➜</button>';
+    fb.querySelector('button').onclick=()=>{dvI++;defiVerre();};
+  });
+}
+defiVerre();
+
+/* ---------- exercices corrigés ---------- */
+const EX=[
+ {t:'Exercice 1 — Le bon vocabulaire',e:'Compléter avec : soluté – solvant – fiole jaugée – pipette jaugée – bécher – ménisque – homogène.',q:[
+  ['Dans une eau sucrée, le sucre est le … et l\'eau est le … .','Le sucre est le <b>soluté</b>, l\'eau est le <b>solvant</b>.'],
+  ['Pour préparer un volume précis de solution, on utilise une … .','Une <b>fiole jaugée</b>.'],
+  ['Pour prélever un volume précis de solution mère, on utilise une … munie d\'une poire.','Une <b>pipette jaugée</b>.'],
+  ['On ne prélève jamais directement dans la fiole : on verse d\'abord la solution dans un … .','Dans un <b>bécher</b>.'],
+  ['On ajuste au trait de jauge en plaçant l\'œil au niveau du … .','Au niveau du <b>ménisque</b>.'],
+  ['On bouche et on agite pour rendre la solution … .','Pour la rendre <b>homogène</b>.']]},
+ {t:'Exercice 2 — Calculer une concentration massique',e:'Penser à convertir le volume en litres (et la masse en grammes).',q:[
+  ['On dissout m = 2,5 g de sucre pour obtenir V = 250 mL d\'eau sucrée.','V = 250 mL = 0,250 L<br>C<sub>m</sub> = m / V = 2,5 / 0,250 = <b>10 g·L⁻¹</b>'],
+  ['On dissout m = 0,30 g de sel pour obtenir V = 50,0 mL de solution.','V = 50,0 mL = 0,0500 L<br>C<sub>m</sub> = 0,30 / 0,0500 = <b>6,0 g·L⁻¹</b>'],
+  ['On dissout m = 750 mg de vitamine C pour obtenir V = 1,5 L de boisson.','m = 750 mg = 0,750 g<br>C<sub>m</sub> = 0,750 / 1,5 = <b>0,50 g·L⁻¹</b>']]},
+ {t:'Exercice 3 — Préparer une solution par dissolution',e:'On souhaite préparer V = 200,0 mL d\'une solution de sulfate de cuivre de concentration massique C<sub>m</sub> = 15 g·L⁻¹.',q:[
+  ['Calculer la masse m de sulfate de cuivre à peser.','V = 200,0 mL = 0,2000 L<br>m = C<sub>m</sub> × V = 15 × 0,2000 = <b>3,0 g</b>'],
+  ['Remettre dans l\'ordre : A. Compléter jusqu\'au trait de jauge. B. Peser la masse m. C. Boucher et agiter. D. Introduire le solide dans la fiole avec un entonnoir, rincer. E. Ajouter de l\'eau (moins des 3/4) et agiter pour dissoudre.','Ordre : <b>B → D → E → A → C</b><br>peser → introduire → dissoudre → compléter au trait de jauge → boucher et agiter'],
+  ['Quelle verrerie de précision faut-il utiliser ?','Une <b>fiole jaugée de 200,0 mL</b> (+ balance, coupelle, entonnoir, pissette).']]},
+ {t:'Exercice 4 — Le sérum physiologique (C<sub>m</sub> ou ρ ?)',e:'Une ampoule contient V = 5,0 mL de solution. L\'étiquette indique « chlorure de sodium 0,9 % » : 0,9 g de chlorure de sodium pour 100 mL de solution.',q:[
+  ['Calculer la concentration massique en chlorure de sodium.','100 mL = 0,100 L<br>C<sub>m</sub> = 0,9 / 0,100 = <b>9 g·L⁻¹</b>'],
+  ['Calculer la masse de chlorure de sodium contenue dans une ampoule.','V = 5,0 mL = 5,0×10⁻³ L<br>m = C<sub>m</sub> × V = 9 × 5,0×10⁻³ = <b>0,045 g = 45 mg</b>'],
+  ['La solution de l\'ampoule a une masse de 5,05 g. Calculer sa masse volumique ρ. Pourquoi est-elle différente de C<sub>m</sub> ?','ρ = 5,05 / 5,0×10⁻³ = <b>1 010 g·L⁻¹</b> (≈ 1,01 g·mL⁻¹)<br>C<sub>m</sub> ne compte que la masse du <b>soluté</b>, alors que ρ compte la masse de <b>toute la solution</b> (eau + sel).']]},
+ {t:'Exercice 5 — Diluer une solution de glucose',e:'Solution mère : C<sub>m(mère)</sub> = 20,0 g·L⁻¹. On veut V<sub>(fille)</sub> = 100,0 mL de solution fille à C<sub>m(fille)</sub> = 2,0 g·L⁻¹.',q:[
+  ['Calculer le facteur de dilution F.','F = C<sub>m(mère)</sub> / C<sub>m(fille)</sub> = 20,0 / 2,0 = <b>10</b>'],
+  ['En déduire le volume V<sub>(mère)</sub> à prélever.','V<sub>(mère)</sub> = V<sub>(fille)</sub> / F = 100,0 / 10 = <b>10,0 mL</b><br>(ou V<sub>(mère)</sub> = C<sub>m(fille)</sub> × V<sub>(fille)</sub> / C<sub>m(mère)</sub> = 2,0 × 100,0 / 20,0 = 10,0 mL)'],
+  ['Citer la verrerie nécessaire puis rédiger le protocole.','Verrerie : bécher, <b>pipette jaugée de 10,0 mL + poire</b>, <b>fiole jaugée de 100,0 mL</b>.<br>1. Verser un peu de solution mère dans un bécher.<br>2. Prélever 10,0 mL avec la pipette jaugée et les verser dans la fiole jaugée.<br>3. Compléter avec de l\'eau distillée jusqu\'au trait de jauge (œil au niveau du ménisque).<br>4. Boucher et agiter pour homogénéiser.']]},
+ {t:'Exercice 6 — Le sirop de menthe',e:'Un sirop contient du sucre à C<sub>m</sub> = 600 g·L⁻¹. Dans un verre, on verse 20 mL de sirop puis on complète avec de l\'eau jusqu\'à 200 mL.',q:[
+  ['Quelle est la solution mère ? Quelle est la solution fille ?','Solution mère : <b>le sirop</b> ; solution fille : <b>la boisson dans le verre</b>.'],
+  ['Calculer le facteur de dilution F.','F = V<sub>(fille)</sub> / V<sub>(mère)</sub> = 200 / 20 = <b>10</b>'],
+  ['En déduire la concentration massique en sucre de la boisson.','C<sub>m(fille)</sub> = C<sub>m(mère)</sub> / F = 600 / 10 = <b>60 g·L⁻¹</b>'],
+  ['Calculer la masse de sucre dans le verre. Un morceau de sucre pèse environ 6 g : combien de morceaux ?','m = C<sub>m(mère)</sub> × V<sub>(mère)</sub> = 600 × 0,020 = <b>12 g</b> (on retrouve 60 × 0,200 = 12 g : la masse de soluté se conserve)<br>12 / 6 = <b>2 morceaux de sucre</b>']]},
+ {t:'Exercice 7 — Une gamme de solutions colorées',e:'Solution mère S0 de colorant bleu (E131) : C<sub>m(mère)</sub> = 0,50 g·L⁻¹. Solutions filles de V<sub>(fille)</sub> = 50,0 mL : S1 (0,25 g·L⁻¹), S2 (0,10 g·L⁻¹), S3 (0,050 g·L⁻¹), S4 (0,020 g·L⁻¹).',q:[
+  ['Calculer F et V<sub>(mère)</sub> pour chaque solution fille.','<table><tr><th>Fille</th><th>C<sub>m</sub> (g·L⁻¹)</th><th>F</th><th>V<sub>(mère)</sub> (mL)</th></tr><tr><td>S1</td><td>0,25</td><td>2</td><td>25,0</td></tr><tr><td>S2</td><td>0,10</td><td>5</td><td>10,0</td></tr><tr><td>S3</td><td>0,050</td><td>10</td><td>5,0</td></tr><tr><td>S4</td><td>0,020</td><td>25</td><td>2,0</td></tr></table>Ex. S3 : F = 0,50 / 0,050 = 10 et V<sub>(mère)</sub> = 50,0 / 10 = 5,0 mL'],
+  ['Comment évolue la couleur de S1 à S4 ? Justifier.','La couleur est <b>de moins en moins intense</b> : la concentration en colorant diminue de S1 à S4.']]}
+];
+const coul=['c-bleu','c-violet','c-vert','c-orange','c-rose','c-jaune','c-bleu','c-violet'];
+document.getElementById('listeExos').innerHTML=EX.map((x,i)=>`<div class="carte ${coul[i]}"><h3>${x.t}</h3><p><i>${x.e}</i></p>`+
+ x.q.map((q,j)=>`<div class="exo-q"><span class="n">${j+1}</span>${q[0]}<br><button class="btn sec" style="margin-top:6px" onclick="bascule(this)">Correction</button><div class="reveal">${q[1]}</div></div>`).join('')+'</div>').join('');
+
+/* ---------- calculs aléatoires ---------- */
+const fr=(x)=>Number(x.toPrecision(4)).toLocaleString('fr-FR',{maximumFractionDigits:6});
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let typeCalc='tout',calc=null,nbOk=0,nbTot=0,dejaRep=false;
+const SOL=['sucre','sel','glucose','sulfate de cuivre','colorant','vitamine C'];
+const GEN={
+ cm(){const V=pick([50,100,200,250,500,1000]),C=pick([2,4,5,8,10,12,15,20,25,40]);const m=C*V/1000;const mg=m<0.5&&Math.random()<.6;
+   const mt=mg?fr(m*1000)+' mg':fr(m)+' g';
+   return{t:`On dissout <b>${mt}</b> de ${pick(SOL)} pour obtenir <b>V = ${fr(V)} mL</b> de solution. Calculer la concentration massique C<sub>m</sub>.`,u:'g·L⁻¹',r:C,
+   c:`${mg?`m = ${mt} = ${fr(m)} g<br>`:''}V = ${fr(V)} mL = ${fr(V/1000)} L<br>C<sub>m</sub> = m / V = ${fr(m)} / ${fr(V/1000)} = <b>${fr(C)} g·L⁻¹</b>`};},
+ m(){const V=pick([50,100,200,250,500]),C=pick([2,4,5,6,8,10,12,15,20,30]);const m=C*V/1000;
+   return{t:`On veut préparer <b>V = ${fr(V)} mL</b> d'une solution de ${pick(SOL)} de concentration <b>C<sub>m</sub> = ${fr(C)} g·L⁻¹</b>. Quelle masse faut-il peser ?`,u:'g',r:m,
+   c:`V = ${fr(V)} mL = ${fr(V/1000)} L<br>m = C<sub>m</sub> × V = ${fr(C)} × ${fr(V/1000)} = <b>${fr(m)} g</b>`};},
+ F(){const F=pick([2,4,5,10,20,25,50]),Cf=pick([0.2,0.5,1,2,3,4]);const Cm=Cf*F;
+   return{t:`Une solution mère a une concentration de <b>${fr(Cm)} g·L⁻¹</b>. On veut une solution fille à <b>${fr(Cf)} g·L⁻¹</b>. Calculer le facteur de dilution F.`,u:'',r:F,
+   c:`F = C<sub>m(mère)</sub> / C<sub>m(fille)</sub> = ${fr(Cm)} / ${fr(Cf)} = <b>${fr(F)}</b>`};},
+ vm(){let F,Vf;do{F=pick([2,4,5,10,20,25]);Vf=pick([50,100,200,250,500]);}while((Vf/F)%1!==0&&(Vf/F*10)%1!==0);const Cf=pick([0.5,1,2,4,5]);const Cm=Cf*F;const Vm=Vf/F;
+   return{t:`Solution mère : <b>C<sub>m(mère)</sub> = ${fr(Cm)} g·L⁻¹</b>. On veut <b>V<sub>(fille)</sub> = ${fr(Vf)} mL</b> de solution fille à <b>C<sub>m(fille)</sub> = ${fr(Cf)} g·L⁻¹</b>. Quel volume de solution mère faut-il prélever ?`,u:'mL',r:Vm,
+   c:`F = ${fr(Cm)} / ${fr(Cf)} = ${fr(F)}<br>V<sub>(mère)</sub> = V<sub>(fille)</sub> / F = ${fr(Vf)} / ${fr(F)} = <b>${fr(Vm)} mL</b><br>(ou V<sub>(mère)</sub> = C<sub>m(fille)</sub> × V<sub>(fille)</sub> / C<sub>m(mère)</sub>)`};},
+ cf(){const Vm=pick([5,10,20,25]),F=pick([2,4,5,10,20]);const Vf=Vm*F;const Cm=pick([10,20,40,50,100,200,500,600]);const Cf=Cm/F;
+   return{t:`On prélève <b>${fr(Vm)} mL</b> d'une solution mère à <b>${fr(Cm)} g·L⁻¹</b> et on complète avec de l'eau jusqu'à <b>${fr(Vf)} mL</b>. Quelle est la concentration de la solution fille ?`,u:'g·L⁻¹',r:Cf,
+   c:`F = V<sub>(fille)</sub> / V<sub>(mère)</sub> = ${fr(Vf)} / ${fr(Vm)} = ${fr(F)}<br>C<sub>m(fille)</sub> = C<sub>m(mère)</sub> / F = ${fr(Cm)} / ${fr(F)} = <b>${fr(Cf)} g·L⁻¹</b>`};}
+};
+function nouveauCalc(){
+  const k=typeCalc==='tout'?pick(Object.keys(GEN)):typeCalc;calc=GEN[k]();dejaRep=false;
+  document.getElementById('exoTexte').innerHTML=calc.t;document.getElementById('exoUnite').innerHTML=calc.u;
+  const i=document.getElementById('exoRep');i.value='';i.focus();document.getElementById('exoFb').className='fb';
+}
+function verifierCalc(){
+  const s=document.getElementById('exoRep').value.replace(/\s/g,'').replace(',','.').replace(/×10\^?/,'e');
+  const v=parseFloat(s),fb=document.getElementById('exoFb');
+  if(isNaN(v)){fb.className='fb ko';fb.innerHTML='Écris un nombre 🙂';return;}
+  const ok=Math.abs(v-calc.r)<=Math.abs(calc.r)*0.011;
+  if(!dejaRep){nbTot++;if(ok)nbOk++;dejaRep=true;}
+  document.getElementById('scoreCalc').textContent=`Score : ${nbOk} / ${nbTot}`;
+  fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=(ok?'✅ Bravo !':'❌ Pas tout à fait. As-tu bien converti les unités ?')+'<br><br>'+calc.c;
+}
+document.getElementById('exoRep').addEventListener('keydown',e=>{if(e.key==='Enter')verifierCalc();});
+document.querySelectorAll('#typesExo button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#typesExo button').forEach(x=>x.classList.remove('actif'));b.classList.add('actif');typeCalc=b.dataset.t;nouveauCalc();});
+nouveauCalc();
+
+/* ---------- QCM d'entraînement ---------- */
+const QC=[
+ ['Dans une solution de sulfate de cuivre, l\'eau est :','le solvant',['le soluté','la solution mère','le ménisque'],'Le solvant est le liquide qui dissout le soluté ; ici le soluté est le sulfate de cuivre.'],
+ ['La concentration massique s\'exprime en :','g·L⁻¹',['L·g⁻¹','g·mL','mol'],'C<sub>m</sub> = m / V avec m en g et V en L → g/L.'],
+ ['On dissout 6,0 g de sucre dans de l\'eau pour obtenir 300 mL de solution. C<sub>m</sub> vaut :','20 g·L⁻¹',['0,020 g·L⁻¹','1 800 g·L⁻¹','2,0 g·L⁻¹'],'V = 0,300 L ; C<sub>m</sub> = 6,0 / 0,300 = 20 g·L⁻¹.'],
+ ['On dissout 250 mg de sel dans 0,50 L de solution. C<sub>m</sub> vaut :','0,50 g·L⁻¹',['500 g·L⁻¹','125 g·L⁻¹','2,0 g·L⁻¹'],'m = 0,250 g ; C<sub>m</sub> = 0,250 / 0,50 = 0,50 g·L⁻¹.'],
+ ['Pour préparer 500,0 mL de solution à 8,0 g·L⁻¹, il faut peser :','4,0 g',['16 g','4 000 g','0,016 g'],'m = C<sub>m</sub> × V = 8,0 × 0,5000 = 4,0 g.'],
+ ['Quel instrument permet d\'obtenir un volume de solution précis à la fin d\'une dissolution ?','la fiole jaugée',['le bécher','l\'erlenmeyer','l\'entonnoir'],'La fiole jaugée possède un trait de jauge correspondant à un volume précis.'],
+ ['Lors d\'une dissolution, la dernière étape est :','boucher et agiter pour homogénéiser',['peser le solide','ajouter l\'eau jusqu\'aux 3/4','introduire le solide avec l\'entonnoir'],'Ordre : peser → introduire → dissoudre → compléter au trait de jauge → boucher et agiter.'],
+ ['Lors d\'une dilution, la concentration de la solution :','diminue',['augmente','reste la même','double toujours'],'Diluer = ajouter du solvant → la concentration diminue.'],
+ ['La solution fille est :','la solution obtenue après dilution, moins concentrée',['la solution de départ','l\'eau distillée','la solution la plus concentrée'],'La solution de départ est la mère ; celle obtenue est la fille.'],
+ ['Lors d\'une dilution, ce qui reste identique est :','la masse de soluté',['la concentration','le volume','la couleur'],'Toute la masse de soluté prélevée se retrouve dans la fiole : m<sub>(mère)</sub> = m<sub>(fille)</sub>.'],
+ ['Une solution mère à 40 g·L⁻¹ est diluée pour obtenir une fille à 8,0 g·L⁻¹. F vaut :','5',['0,2','32','320'],'F = C<sub>m(mère)</sub> / C<sub>m(fille)</sub> = 40 / 8,0 = 5.'],
+ ['On veut 250,0 mL de solution fille avec F = 10. On prélève :','25,0 mL de solution mère',['2 500 mL','10,0 mL','240 mL'],'V<sub>(mère)</sub> = V<sub>(fille)</sub> / F = 250,0 / 10 = 25,0 mL.'],
+ ['On prélève 10,0 mL d\'une solution à 50 g·L⁻¹ et on complète à 200,0 mL. C<sub>m(fille)</sub> vaut :','2,5 g·L⁻¹',['1 000 g·L⁻¹','5,0 g·L⁻¹','25 g·L⁻¹'],'F = 200 / 10 = 20 ; C<sub>m(fille)</sub> = 50 / 20 = 2,5 g·L⁻¹.'],
+ ['Pour prélever la solution mère, on utilise :','une pipette jaugée munie d\'une poire',['un bécher gradué','une fiole jaugée','une éprouvette'],'La pipette jaugée permet un prélèvement précis ; la poire évite d\'aspirer à la bouche.'],
+ ['Pourquoi verse-t-on la solution mère dans un bécher avant de pipeter ?','pour ne jamais prélever directement dans le flacon de solution mère',['pour la chauffer','pour la diluer','pour la peser'],'On ne prélève jamais directement dans la fiole ou le flacon (risque de le polluer).'],
+ ['La masse volumique ρ d\'une solution prend en compte :','la masse de toute la solution',['la masse du soluté seulement','la masse du solvant seulement','le volume du soluté seulement'],'ρ = m<sub>solution</sub> / V<sub>solution</sub>, contrairement à C<sub>m</sub> qui ne compte que le soluté.'],
+ ['20,0 mL d\'une solution ont une masse de 20,4 g. ρ vaut :','1 020 g·L⁻¹',['1,02 g·L⁻¹','408 g·L⁻¹','0,98 g·L⁻¹'],'ρ = 20,4 / 0,0200 = 1 020 g·L⁻¹.'],
+ ['Une étiquette indique « 2 % » : 2 g de soluté pour 100 mL de solution. C<sub>m</sub> vaut :','20 g·L⁻¹',['2 g·L⁻¹','200 g·L⁻¹','0,02 g·L⁻¹'],'C<sub>m</sub> = 2 / 0,100 = 20 g·L⁻¹.'],
+ ['Pour ajuster au trait de jauge, on place :','le bas du ménisque sur le trait, l\'œil à sa hauteur',['le haut du liquide au-dessus du trait','l\'œil au-dessus de la fiole','le liquide sous le trait'],'L\'œil doit être au niveau du trait de jauge pour éviter l\'erreur de parallaxe.']
+];
+let qcmOrdre,qcmI,qcmScore;
+function qcmDemarrer(){qcmOrdre=melange(QC);qcmI=0;qcmScore=0;qcmAfficher();}
+function qcmAfficher(){
+  const z=document.getElementById('qcmZone');
+  if(qcmI>=qcmOrdre.length){
+    const p=Math.round(qcmScore/qcmOrdre.length*20);
+    const msg=p>=16?'🏆 Excellent, tu es prêt(e) pour le contrôle !':p>=12?'👍 Bien ! Revois les points où tu t\'es trompé(e).':'💪 Reprends les fiches « Dissolution » et « Dilution » puis recommence.';
+    z.innerHTML=`<h3>Résultat : ${qcmScore} / ${qcmOrdre.length} (soit ${p}/20)</h3><p>${msg}</p><button class="btn violet" onclick="qcmDemarrer()">Recommencer (questions mélangées)</button>`;return;}
+  const q=qcmOrdre[qcmI],opts=melange([q[1],...q[2]]);
+  z.innerHTML=`<p>Question ${qcmI+1} / ${qcmOrdre.length} — <span class="score">score : ${qcmScore}</span></p><div class="barre"><div style="width:${qcmI/qcmOrdre.length*100}%"></div></div>
+  <h3>${q[0]}</h3>`+opts.map(o=>`<button class="q-opt">${o}</button>`).join('')+'<div class="fb"></div>';
+  z.querySelectorAll('.q-opt').forEach(b=>b.onclick=()=>{
+    const bon=b.innerHTML===q[1]||b.textContent===document.createRange().createContextualFragment(q[1]).textContent;
+    z.querySelectorAll('.q-opt').forEach(x=>{x.disabled=true;if(x.textContent===document.createRange().createContextualFragment(q[1]).textContent)x.classList.add('juste');});
+    const fb=z.querySelector('.fb');
+    if(bon){qcmScore++;fb.className='fb ok';fb.innerHTML='✅ Bonne réponse ! ';}else{b.classList.add('fausse');fb.className='fb ko';fb.innerHTML='❌ Raté. ';}
+    fb.innerHTML+=q[3]+'<br><button class="btn" style="margin-top:8px">Question suivante ➜</button>';
+    fb.querySelector('button').onclick=()=>{qcmI++;qcmAfficher();};
+  });
+}
+qcmDemarrer();
+
+/* ---------- conversions mL / L ---------- */
+function enML(v,u){return u==='L'?v*1000:v;}
+function tableau(mL){
+  // chiffres du volume exprimé en mL
+  let s=(Math.round(mL*1e6)/1e6).toString();let [I,D]=s.split('.');D=D||'';
+  I=I.padStart(4,'0');const Lg=I.slice(0,I.length-3).replace(/^0+(?=\d)/,''),dL=I[I.length-3],cL=I[I.length-2],m=I[I.length-1];
+  const lit=Lg+','+dL+cL+m+D, litTxt=(Lg+','+(dL+cL+m+D).replace(/0+$/,'')).replace(/,$/,'');
+  const mlTxt=(parseInt(I,10).toString()+(D?','+D:''));
+  return `<table style="max-width:480px;margin:12px auto;font-size:1.3rem">
+   <tr><th style="background:var(--bleu-c)">L</th><th>dL</th><th>cL</th><th style="background:var(--orange-c)">mL</th>${D?'<th></th>':''}</tr>
+   <tr><td style="font-weight:800">${Lg}<span style="color:#dc2626">,</span></td><td>${dL}</td><td>${cL}</td><td style="font-weight:800">${m}${D?'<span style="color:#7c3aed">,</span>':''}</td>${D?'<td>'+D+'</td>':''}</tr></table>
+   <p style="text-align:center;font-size:1.15rem">En <b>mL</b> : virgule après la colonne mL → <b>${mlTxt.replace('.',',')} mL</b><br>
+   En <b>L</b> : virgule après la colonne L → <b>${litTxt} L</b> ${lit!==litTxt?'<span style="color:var(--gris)">(on peut aussi écrire '+lit+' L)</span>':''}</p>`;
+}
+function majTableau(){
+  const v=parseFloat(document.getElementById('tabVal').value.replace(',','.'));const z=document.getElementById('tabConv');
+  if(isNaN(v)||v<0||v>100000){z.innerHTML='<p>Écris un nombre positif 🙂</p>';return;}
+  z.innerHTML=tableau(enML(v,document.getElementById('tabUnite').value));
+}
+document.getElementById('tabVal').addEventListener('input',majTableau);
+document.getElementById('tabUnite').addEventListener('change',majTableau);
+majTableau();
+
+const CONV_ML=[250,500,50,100,200,20,10,5,1500,2000,750,25,2.5,125,1000,330,60,12.5];
+const CONV_L=[0.25,0.5,0.05,0.1,1.5,2,0.02,0.005,0.75,0.2,1.25,0.01,0.025,3];
+let convListe,convI,convOk,convRepondu;
+function convDemarrer(){
+  const a=melange(CONV_ML).slice(0,5).map(v=>({v,u:'mL',r:v/1000,ru:'L'}));
+  const b=melange(CONV_L).slice(0,5).map(v=>({v,u:'L',r:v*1000,ru:'mL'}));
+  convListe=melange(a.concat(b));convI=0;convOk=0;convAff();
+}
+const nf=x=>(Math.round(x*1e6)/1e6).toString().replace('.',',');
+function convAff(){
+  const fb=document.getElementById('convFb');fb.className='fb';convRepondu=false;
+  document.getElementById('convBarre').style.width=(convI*10)+'%';
+  if(convI>=10){
+    document.getElementById('convQ').innerHTML=`<h3>Résultat : ${convOk} / 10 ${convOk>=9?'🏆':convOk>=7?'👍':'💪'}</h3><button class="btn vert" onclick="convDemarrer()">Nouvelle série</button>`;
+    document.getElementById('convU').textContent='';document.getElementById('convRep').style.display='none';
+    document.getElementById('convScore').textContent='';return;}
+  document.getElementById('convRep').style.display='';
+  const q=convListe[convI];
+  document.getElementById('convScore').textContent=`Conversion ${convI+1} / 10 — réussies : ${convOk}`;
+  document.getElementById('convQ').innerHTML=`Convertir <b style="font-size:1.3rem">${nf(q.v)} ${q.u}</b> en <b>${q.ru}</b> :`;
+  document.getElementById('convU').textContent=q.ru;
+  const i=document.getElementById('convRep');i.value='';i.focus();
+}
+function convVerif(){
+  const fb=document.getElementById('convFb');
+  if(convRepondu){convI++;convAff();return;}
+  const q=convListe[convI],v=parseFloat(document.getElementById('convRep').value.replace(/\s/g,'').replace(',','.'));
+  if(isNaN(v)){fb.className='fb ko';fb.innerHTML='Écris un nombre 🙂';return;}
+  const ok=Math.abs(v-q.r)<1e-9*Math.max(1,q.r);convRepondu=true;if(ok)convOk++;
+  const regle=q.u==='mL'?`On divise par 1 000 : ${nf(q.v)} mL = <b>${nf(q.r)} L</b>`:`On multiplie par 1 000 : ${nf(q.v)} L = <b>${nf(q.r)} mL</b>`;
+  let indice='';
+  if(!ok&&Math.abs(v-q.v*1000)<1e-9*Math.max(1,v)&&q.u==='mL')indice='<br>⚠ Tu as multiplié au lieu de diviser !';
+  if(!ok&&Math.abs(v-q.v/1000)<1e-12&&q.u==='L')indice='<br>⚠ Tu as divisé au lieu de multiplier !';
+  fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=(ok?'✅ Exact ! ':'❌ Pas tout à fait. ')+regle+indice+tableau(q.u==='mL'?q.v:q.r)+'<button class="btn">Suivant ➜</button>';
+  fb.querySelector('button').onclick=()=>{convI++;convAff();};
+}
+document.getElementById('convRep').addEventListener('keydown',e=>{if(e.key==='Enter')convVerif();});
+convDemarrer();
+</script>
+</body>
+</html>
